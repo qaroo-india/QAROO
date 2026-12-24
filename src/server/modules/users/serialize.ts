@@ -36,7 +36,7 @@ export async function rolesOf(userId: string, database: DbLike = db): Promise<{ 
  * back-office permission at all (their portals go by account type).
  */
 export function computePermissions(user: AccessFields, rolePermissions: readonly string[]): string[] {
-  if (user.accountType === 'student' || user.accountType === 'candidate') return [];
+  if (user.accountType === 'student' || user.accountType === 'candidate' || user.accountType === 'spoc') return [];
   if (user.role === 'owner') return [ALL_PERMISSIONS];
   const granted = new Set<string>([...user.permissions, ...rolePermissions]);
   for (const p of user.revokedPermissions ?? []) granted.delete(p);
@@ -46,7 +46,7 @@ export function computePermissions(user: AccessFields, rolePermissions: readonly
 }
 
 export async function permissionsFor(user: AccessFields, database: DbLike = db): Promise<string[]> {
-  if (user.accountType === 'student' || user.accountType === 'candidate' || user.role === 'owner') return computePermissions(user, []);
+  if (user.accountType === 'student' || user.accountType === 'candidate' || user.accountType === 'spoc' || user.role === 'owner') return computePermissions(user, []);
   const held = await rolesOf(user.id, database);
   return computePermissions(user, held.flatMap((r) => r.permissions));
 }
@@ -199,5 +199,6 @@ export function toInstituteInfo(settings: InstituteSettings): InstituteInfo {
     dueReminderDays: settings.dueReminderDays,
     unassignedAlertDays: settings.unassignedAlertDays,
     reportRecipients: settings.reportRecipients,
+    spocLoginEnabled: Boolean(settings.spocLoginEnabled),
   };
 }

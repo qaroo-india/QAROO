@@ -38,4 +38,14 @@ describe('CRM Login audience rules', () => {
     expect(audienceMismatchMessage(candidate, 'interview')).toBeNull();
     expect(loginSchema.parse({ email: 'a@b.com', password: 'secret', portal: 'crm', audience: 'faculty' }).audience).toBe('faculty');
   });
+
+  it('isolates SPOC logins strictly to the SPOC tab', () => {
+    const spoc = { role: 'staff' as const, accountType: 'spoc' as const, jobRole: null };
+    expect(audienceMismatchMessage(spoc, 'crm', 'spoc')).toBeNull();
+    expect(audienceMismatchMessage(spoc, 'crm', 'office')).toContain('SPOC tab');
+    expect(audienceMismatchMessage(spoc, 'crm', 'faculty')).toContain('SPOC tab');
+    expect(audienceMismatchMessage(spoc, 'crm', 'student')).toContain('SPOC tab');
+    expect(audienceMismatchMessage(admin, 'crm', 'spoc')).toContain('SPOC accounts only');
+    expect(loginSchema.parse({ email: 'spoc_psg01', password: 'secret', portal: 'crm', audience: 'spoc' }).email).toBe('spoc_psg01');
+  });
 });

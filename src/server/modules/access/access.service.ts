@@ -180,8 +180,8 @@ export async function setAccess(ctx: RequestContext, userId: string, raw: unknow
   const target = await userRow(userId);
   if (target.role === 'owner' && !ctx.isOwner) throw ApiError.forbidden("Only an owner can change an owner's access.");
   if (target.id === ctx.actorId && !ctx.isOwner) throw ApiError.forbidden('You cannot change your own access. Ask the Super Admin.');
-  if (target.accountType === 'student' || target.accountType === 'candidate') {
-    throw ApiError.unprocessable('Student and candidate logins reach only their own portal; they hold no back-office access.', 'PORTAL_ACCOUNT');
+  if (target.accountType === 'student' || target.accountType === 'candidate' || target.accountType === 'spoc') {
+    throw ApiError.unprocessable('Student, candidate and SPOC logins reach only their own portal; they hold no back-office access.', 'PORTAL_ACCOUNT');
   }
 
   const chosen = input.roleIds.length ? await db.select().from(roles).where(inArray(roles.id, input.roleIds)) : [];

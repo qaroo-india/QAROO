@@ -6,5 +6,6 @@ export * from './receiptTerms';
 export * from './certificates';
 export * from './dto';
 export * from './dto-campus';
+export * from './dto-spoc';
 export * from './constants/index';
 export * from './schemas/index';

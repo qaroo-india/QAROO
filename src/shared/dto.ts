@@ -61,6 +61,7 @@ export interface InstituteInfo {
   dueReminderDays: number;
   unassignedAlertDays: number;
   reportRecipients: string[];
+  spocLoginEnabled: boolean;
 }
 
 export interface SessionResponse {

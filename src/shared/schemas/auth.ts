@@ -28,13 +28,26 @@ const optionalAssessmentId = z
   .optional()
   .transform((v) => (v ? v : undefined));
 
-export const loginSchema = z.object({
-  email: emailSchema,
-  password: z.string().min(1, 'Password is required').max(256),
-  portal: z.enum(LOGIN_PORTALS).optional(),
-  audience: z.enum(LOGIN_AUDIENCES).optional(),
-  assessmentId: optionalAssessmentId,
-});
+export const loginSchema = z
+  .object({
+    email: z.string().trim().toLowerCase().max(200),
+    password: z.string().min(1, 'Password is required').max(256),
+    portal: z.enum(LOGIN_PORTALS).optional(),
+    audience: z.enum(LOGIN_AUDIENCES).optional(),
+    assessmentId: optionalAssessmentId,
+  })
+  .superRefine((v, ctx) => {
+    if (v.audience === 'spoc') {
+      if (!v.email || v.email.length < 3 || /\s/.test(v.email)) {
+        ctx.addIssue({ code: 'custom', path: ['email'], message: 'Enter a valid username or mail ID' });
+      }
+      return;
+    }
+    const parsed = emailSchema.safeParse(v.email);
+    if (!parsed.success) {
+      ctx.addIssue({ code: 'custom', path: ['email'], message: 'must be a valid email address' });
+    }
+  });
 export type LoginInput = z.input<typeof loginSchema>;
 
 export const changePasswordSchema = z.object({
@@ -168,6 +181,7 @@ export const updateSettingsSchema = z
     dueReminderDays: z.number().int().min(0).max(30),
     unassignedAlertDays: z.number().int().min(1).max(90),
     reportRecipients: z.array(emailSchema).max(20),
+    spocLoginEnabled: z.boolean(),
   })
   .partial();
 export type UpdateSettingsInput = z.input<typeof updateSettingsSchema>;

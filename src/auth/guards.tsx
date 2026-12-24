@@ -32,6 +32,7 @@ export function RequirePermission({ permission, children }: { permission: Permis
   // A student or candidate who follows a staff link lands back in their portal.
   if (auth.accountType === 'student') return <Navigate to="/portal" replace />;
   if (auth.accountType === 'candidate') return <Navigate to="/candidate" replace />;
+  if (auth.accountType === 'spoc') return <Navigate to="/spoc" replace />;
   if (!auth.can(permission)) {
     return (
       <EmptyState
@@ -52,6 +53,7 @@ export function HomeGate({ children, faculty }: { children: ReactNode; faculty: 
   const auth = useAuth();
   if (auth.accountType === 'student') return <Navigate to="/portal" replace />;
   if (auth.accountType === 'candidate') return <Navigate to="/candidate" replace />;
+  if (auth.accountType === 'spoc') return <Navigate to="/spoc" replace />;
   if (auth.accountType === 'faculty') return <>{faculty}</>;
   if (!auth.can('reports:read')) {
     const path = firstAllowedPath(auth.viewer);
@@ -84,6 +86,10 @@ export function RequireAccount({ types, children }: { types: AccountType[]; chil
   if (!types.includes(auth.accountType)) {
     if (auth.accountType === 'student') return <Navigate to="/portal" replace />;
     if (auth.accountType === 'candidate') return <Navigate to="/candidate" replace />;
+    if (auth.accountType === 'spoc') return <Navigate to="/spoc" replace />;
+    if (types.includes('spoc')) {
+      return <EmptyState icon={ShieldOff} title="This page is for SPOC accounts" description="Admins manage SPOC accounts and tests from Admin Addon (SPOC)." />;
+    }
     return types.includes('candidate') ? (
       <EmptyState icon={ShieldOff} title="This page is for job candidates" description="Staff see applications, interviews and results in the website admin under Job applications." />
     ) : (

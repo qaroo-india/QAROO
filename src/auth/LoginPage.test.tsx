@@ -38,7 +38,7 @@ const session: SessionResponse = {
     hasReceiptLogo: false,
     hasSignature: false, timezone: 'Asia/Kolkata', currency: 'INR', locale: 'en-IN', fiscalYearStartMonth: 4,
     weekStartsOn: 1, studentCodePrefix: 'STU', admissionNumberPrefix: 'ADM', receiptNumberPrefix: 'RCT', leadCodePrefix: 'LEAD',
-    expenseCodePrefix: 'EXP', expenseApprovalRequired: false, dueReminderDays: 3, unassignedAlertDays: 7, reportRecipients: [],
+    expenseCodePrefix: 'EXP', expenseApprovalRequired: false, dueReminderDays: 3, unassignedAlertDays: 7, reportRecipients: [], spocLoginEnabled: false,
   },
 };
 
@@ -288,5 +288,22 @@ describe('LoginPage', () => {
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
 
     await waitFor(() => expect(screen.getByText('Dashboard home')).toBeInTheDocument());
+  });
+
+  it('shows the SPOC login tab only when enabled by the administrator', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        if (url.endsWith('/auth/me')) return jsonResponse({ success: false, error: { code: 'UNAUTHORIZED', message: 'Authentication is required' } }, 401);
+        if (url.endsWith('/auth/csrf')) return jsonResponse({ success: true, data: { csrfToken: 'csrf-anon-0123456789abcdefghijklmnop' } });
+        if (url.endsWith('/auth/login-config')) return jsonResponse({ success: true, data: { spocLoginEnabled: true } });
+        return jsonResponse({ success: false, error: { code: 'NOT_FOUND', message: 'not mocked' } }, 404);
+      }),
+    );
+
+    const { user } = renderLogin('/login');
+    const spocTab = await screen.findByRole('tab', { name: 'SPOC' });
+    await user.click(spocTab);
+    expect(await screen.findByText('SPOC sign in')).toBeInTheDocument();
   });
 });

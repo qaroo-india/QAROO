@@ -80,6 +80,8 @@ export const instituteSettings = table(
       .default(sql`'[]'::jsonb`),
     /** Shared secret authenticating inbound Justdial / Indeed / Zapier lead webhooks. */
     leadWebhookSecret: str('lead_webhook_secret'),
+    /** When true, the SPOC login form/tab is shown on the CRM Login page and SPOC accounts can sign in. */
+    spocLoginEnabled: bool('spoc_login_enabled').notNull().default(false),
 
     updatedById: ref('updated_by_id').references(() => users.id, { onDelete: 'set null' }),
     ...timestamps(),

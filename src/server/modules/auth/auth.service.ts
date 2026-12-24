@@ -10,6 +10,7 @@ import { recordAudit } from '../../services/audit';
 import { ApiError } from '../../utils/ApiError';
 import type { RequestContext } from '../../utils/context';
 import { studentPortalBlocked } from '../users/serialize';
+import { getSettings } from '../../services/settings';
 import { selectAssessmentForCandidateLogin } from '../recruitment/candidate.service';
 import { hashPassword, verifyAgainstDummy, verifyPassword } from './password';
 import { issueRefreshToken, revokeAllForUser, rotateRefreshToken, signAccessToken } from './tokens';
@@ -43,6 +44,7 @@ const FAILURE_REASON: Record<string, string> = {
   ACCOUNT_DISABLED: 'deactivated',
   NOT_SUPER_ADMIN: 'not_super_admin',
   WRONG_LOGIN_AUDIENCE: 'wrong_audience',
+  SPOC_LOGIN_DISABLED: 'spoc_disabled',
   LOGIN_LIMIT_REACHED: 'login_limit',
   ASSESSMENT_UNAVAILABLE: 'assessment_unavailable',
   NO_APPLICATION: 'no_application',
@@ -129,10 +131,14 @@ async function attemptLogin(input: LoginInput, meta: ClientMeta): Promise<Issued
     throw new ApiError(403, 'NOT_SUPER_ADMIN', 'This sign-in is for the Super Admin only. Please use CRM Login.');
   }
 
-  // Enforce selected CRM tab: Office (admins), Faculty/Staff (faculty + other staff), Student (students).
+  // Enforce selected CRM tab: Office (admins), Faculty/Staff (faculty + other staff), Student (students), SPOC (spoc).
   const mismatch = audienceMismatchMessage(user, input.portal, input.audience);
   if (mismatch) {
     throw new ApiError(403, 'WRONG_LOGIN_AUDIENCE', mismatch);
+  }
+
+  if (user.accountType === 'spoc' && !getSettings().spocLoginEnabled) {
+    throw new ApiError(403, 'SPOC_LOGIN_DISABLED', 'SPOC login is currently disabled by the administrator.');
   }
 
   // Revealed only after a correct password, so it leaks nothing to a guesser.

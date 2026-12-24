@@ -57,6 +57,20 @@
       "when": 1796820895689,
       "tag": "0007_goofy_aaron_stack",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798021535664,
+      "tag": "0008_warm_toad_men",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798023000539,
+      "tag": "0009_wonderful_rafael_vega",
+      "breakpoints": true
     }
   ]
 }

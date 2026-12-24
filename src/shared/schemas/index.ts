@@ -8,3 +8,4 @@ export * from './placement';
 export * from './reports';
 export * from './system';
 export * from './campus';
+export * from './spoc';

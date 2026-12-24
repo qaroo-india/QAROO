@@ -15,7 +15,7 @@ const institute = {
   name: 'Apex Skills Academy', legalName: null, tagline: null, logoUrl: null, email: null, phone: null, website: null, address: null, taxId: null, cin: null,
   receiptNote: null, receiptTerms: null, signatoryName: null, billStartNumber: 848, hasReceiptLogo: false, hasSignature: false, timezone: 'Asia/Kolkata',
   currency: 'INR', locale: 'en-IN', fiscalYearStartMonth: 4, weekStartsOn: 1, studentCodePrefix: 'STU', admissionNumberPrefix: 'ADM', receiptNumberPrefix: 'RCT',
-  leadCodePrefix: 'LEAD', expenseCodePrefix: 'EXP', expenseApprovalRequired: false, dueReminderDays: 3, unassignedAlertDays: 7, reportRecipients: [],
+  leadCodePrefix: 'LEAD', expenseCodePrefix: 'EXP', expenseApprovalRequired: false, dueReminderDays: 3, unassignedAlertDays: 7, reportRecipients: [], spocLoginEnabled: false,
 } as SessionResponse['institute'];
 
 const person = (over: Partial<SessionUser>): SessionResponse => ({

@@ -76,6 +76,8 @@ const REASON: Record<string, string> = {
   locked: 'Locked after failed attempts',
   deactivated: 'Account switched off',
   not_super_admin: 'Not a Super Admin',
+  wrong_audience: 'Wrong login tab',
+  spoc_disabled: 'SPOC login disabled',
   error: 'Error',
 };
 const PORTAL: Record<string, string> = { crm: 'CRM Login', interview: 'Interview Portal', 'super-admin': 'Super Admin' };

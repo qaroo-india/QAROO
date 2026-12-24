@@ -10,7 +10,7 @@ import { date, dateTime, humanize } from '@/utils/format';
 import { usePortalOverview } from '../campus/api';
 import { PhotoPicker } from '../staff/StaffPage';
 
-const ACCOUNT_LABEL = { team: 'Office team', faculty: 'Faculty', student: 'Student', candidate: 'Job candidate' } as const;
+const ACCOUNT_LABEL = { team: 'Office team', faculty: 'Faculty', student: 'Student', candidate: 'Job candidate', spoc: 'SPOC' } as const;
 
 function StudentDetails() {
   const overview = usePortalOverview();

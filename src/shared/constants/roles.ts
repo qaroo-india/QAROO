@@ -24,7 +24,7 @@ export const ROLE_LABELS: Record<Role, string> = {
  *               applications, interviews and assessments; never results).
  * Kept separate from `role` (owner/staff), which governs administration.
  */
-export const ACCOUNT_TYPES = ['team', 'faculty', 'student', 'candidate'] as const;
+export const ACCOUNT_TYPES = ['team', 'faculty', 'student', 'candidate', 'spoc'] as const;
 export type AccountType = (typeof ACCOUNT_TYPES)[number];
 
 export const ACCOUNT_TYPE_LABELS: Record<AccountType, string> = {
@@ -32,9 +32,10 @@ export const ACCOUNT_TYPE_LABELS: Record<AccountType, string> = {
   faculty: 'Faculty',
   student: 'Student',
   candidate: 'Job candidate',
+  spoc: 'SPOC',
 };
 
-export const LOGIN_AUDIENCES = ['office', 'faculty', 'student'] as const;
+export const LOGIN_AUDIENCES = ['office', 'faculty', 'student', 'spoc'] as const;
 export type LoginAudience = (typeof LOGIN_AUDIENCES)[number];
 
 /** Admin credentials allowed under the CRM "Office" login tab. */
@@ -60,23 +61,31 @@ export function audienceMismatchMessage(
 
   const isAdmin = isAdminCredential(user);
   const isStudent = user.accountType === 'student';
+  const isSpoc = user.accountType === 'spoc';
   const isFacultyOrStaff =
     user.accountType === 'faculty' || (user.accountType === 'team' && !isAdmin);
 
   if (audience === 'office') {
     if (isAdmin) return null;
     if (isStudent) return 'Student accounts must sign in under the Student tab.';
+    if (isSpoc) return 'SPOC accounts must sign in under the SPOC tab.';
     return 'Office login is for Admin credentials only. Please use the Faculty / Staff tab.';
   }
   if (audience === 'faculty') {
     if (isFacultyOrStaff) return null;
     if (isStudent) return 'Student accounts must sign in under the Student tab.';
+    if (isSpoc) return 'SPOC accounts must sign in under the SPOC tab.';
     if (isAdmin) return 'Admin credentials must sign in under the Office tab.';
     return 'Please sign in from the appropriate portal.';
   }
   if (audience === 'student') {
     if (isStudent) return null;
+    if (isSpoc) return 'SPOC accounts must sign in under the SPOC tab.';
     return 'Student login is for student accounts only. Please select the Office or Faculty / Staff tab.';
+  }
+  if (audience === 'spoc') {
+    if (isSpoc) return null;
+    return 'SPOC login is for SPOC accounts only. Please select the appropriate tab.';
   }
   return null;
 }
@@ -194,6 +203,9 @@ export const PERMISSIONS = [
   'settings:read',
   'settings:write',
   'audit:read',
+  // Admin Addon: SPOC accounts, Excel credentials, question banks & test marks
+  'spoc:read',
+  'spoc:write',
   // Create, edit and delete roles (owner-granted only, like the bill generator)
   'roles:manage',
 ] as const;

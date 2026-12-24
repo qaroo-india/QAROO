@@ -1,7 +1,7 @@
 import { loginSchema, type AssessmentModuleOption } from '@ims/shared';
 import { useQuery } from '@tanstack/react-query';
-import { Briefcase, GraduationCap, LockKeyhole, Mail, Presentation, type LucideIcon } from 'lucide-react';
-import { useState } from 'react';
+import { Briefcase, ClipboardCheck, GraduationCap, LockKeyhole, Mail, Presentation, type LucideIcon } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
@@ -30,13 +30,14 @@ function go(navigate: ReturnType<typeof useNavigate>, next: string) {
   else navigate(next, { replace: true });
 }
 
-type Audience = 'office' | 'faculty' | 'student';
+type Audience = 'office' | 'faculty' | 'student' | 'spoc';
 
 /**
  * Who is signing in on CRM Login:
  *   office  -- Owner & Administrator credentials only
  *   faculty -- Faculty / trainers and all other office/CRM/HR staff credentials
  *   student -- Student accounts only
+ *   spoc    -- Single Point of Contact (SPOC) accounts (only displayed when Admin enables the checkbox)
  * Enforced on the server during /auth/login as well as shaping the form copy.
  */
 const AUDIENCES: Record<Audience, { label: string; icon: LucideIcon; title: string; help: string; placeholder: string }> = {
@@ -60,6 +61,13 @@ const AUDIENCES: Record<Audience, { label: string; icon: LucideIcon; title: stri
     title: 'Student portal',
     help: 'For student accounts only. Use the email you gave at admission to view classes, attendance, exams, fees and certificates.',
     placeholder: 'you@example.com',
+  },
+  spoc: {
+    label: 'SPOC',
+    icon: ClipboardCheck,
+    title: 'SPOC sign in',
+    help: 'For Single Point of Contact (SPOC) test credentials only. Sign in to attend your test and view your score.',
+    placeholder: 'spoc@organization.com',
   },
 };
 
@@ -109,10 +117,30 @@ export function LoginPage({ portal = 'crm' }: { portal?: Portal }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [params, setParams] = useSearchParams();
+  const loginConfigQuery = useQuery({
+    queryKey: ['public', 'login-config'],
+    queryFn: async () => {
+      try {
+        return await api.get<{ spocLoginEnabled: boolean }>('/auth/login-config');
+      } catch {
+        return { spocLoginEnabled: false };
+      }
+    },
+    enabled: portal === 'crm',
+    staleTime: 30_000,
+    retry: false,
+  });
+
+  const spocLoginEnabled = Boolean(loginConfigQuery.data?.spocLoginEnabled);
+  const visibleAudienceKeys: Audience[] = spocLoginEnabled
+    ? ['office', 'faculty', 'student', 'spoc']
+    : ['office', 'faculty', 'student'];
+
   const next = safeNext(params.get('next') ?? (portal === 'super-admin' ? '/console' : null));
   const justReset = params.get('reset') === '1';
   const fromUrl = params.get('as') as Audience | null;
-  const audience: Audience = fromUrl && AUDIENCE_KEYS.includes(fromUrl) ? fromUrl : (rememberedAudience() ?? 'office');
+  const rawAudience: Audience = fromUrl && AUDIENCE_KEYS.includes(fromUrl) ? fromUrl : (rememberedAudience() ?? 'office');
+  const audience: Audience = visibleAudienceKeys.includes(rawAudience) ? rawAudience : 'office';
   const copy = portal === 'crm' ? AUDIENCES[audience] : PORTAL_COPY[portal];
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -120,9 +148,14 @@ export function LoginPage({ portal = 'crm' }: { portal?: Portal }) {
     defaultValues: {
       email: params.get('email') ?? '',
       password: '',
+      audience: portal === 'crm' ? audience : undefined,
       assessmentId: portal === 'interview' ? (params.get('assessment') ?? '') : '',
     },
   });
+
+  useEffect(() => {
+    form.setValue('audience', portal === 'crm' ? audience : undefined);
+  }, [form, portal, audience]);
 
   const modulesQuery = useQuery({
     queryKey: ['public', 'assessment-modules'],
@@ -179,8 +212,11 @@ export function LoginPage({ portal = 'crm' }: { portal?: Portal }) {
   return (
     <AuthLayout variant={portal === 'interview' ? 'interview' : 'default'}>
       {portal === 'crm' && (
-        <SegmentedList label="Who is signing in" className="grid grid-cols-3 gap-1 rounded-control border bg-surface p-1">
-          {AUDIENCE_KEYS.map((key) => {
+        <SegmentedList
+          label="Who is signing in"
+          className={visibleAudienceKeys.length === 4 ? 'grid grid-cols-4 gap-1 rounded-control border bg-surface p-1' : 'grid grid-cols-3 gap-1 rounded-control border bg-surface p-1'}
+        >
+          {visibleAudienceKeys.map((key) => {
             const { label, icon: Icon } = AUDIENCES[key];
             return (
               <SegmentedItem key={key} selected={key === audience} onClick={() => choose(key)} className="px-2 py-2">
@@ -208,9 +244,9 @@ export function LoginPage({ portal = 'crm' }: { portal?: Portal }) {
             {formError}
           </div>
         )}
-        <Field label="Email" error={form.formState.errors.email?.message} required>
+        <Field label={portal === 'crm' && audience === 'spoc' ? 'Username / Mail ID' : 'Email'} error={form.formState.errors.email?.message} required>
           <Input
-            type="email"
+            type={portal === 'crm' && audience === 'spoc' ? 'text' : 'email'}
             autoComplete="username"
             autoFocus
             placeholder={copy.placeholder}
@@ -264,6 +300,7 @@ export function LoginPage({ portal = 'crm' }: { portal?: Portal }) {
         )}
         {portal === 'crm' && audience === 'faculty' && <p className="text-fg-subtle">No login yet? Ask the institute office to give you one.</p>}
         {portal === 'crm' && audience === 'office' && <p className="text-fg-subtle">Staff accounts are created by the owner.</p>}
+        {portal === 'crm' && audience === 'spoc' && <p className="text-fg-subtle">SPOC logins are issued by the administrator. After signing in, you can attend your test and view marks only.</p>}
         {portal === 'interview' && (
           <p className="text-fg-subtle">
             Not applied yet? <a href="/careers#apply" className="text-primary hover:underline">Fill out the application form</a>

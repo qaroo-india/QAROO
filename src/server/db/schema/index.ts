@@ -15,3 +15,4 @@ export * from './recruitment';
 export * from './access';
 export * from './loginEvents';
 export * from './requests';
+export * from './spoc';

@@ -53,6 +53,7 @@ import { candidateAssessmentRouter, candidatePortalRouter, recruitmentRouter } f
 import { myInterviewsRouter } from '../modules/recruitment/myInterviews.routes';
 import { accessRouter } from '../modules/access/access.routes';
 import { consoleRouter } from '../modules/console/console.routes';
+import { spocAdminRouter, spocPortalRouter } from '../modules/spoc/spoc.routes';
 import { requestsRouter } from '../modules/requests/requests.routes';
 import { billsRouter } from '../modules/bills/bills.routes';
 import { cmsRouter } from '../modules/website/cms.routes';
@@ -84,6 +85,8 @@ v1Router.use('/notifications', notificationsRouter);
 v1Router.use('/portal', portalRouter);
 // Candidate logins (job applicants): their own applications only, never results.
 v1Router.use('/candidate', candidatePortalRouter);
+// SPOC logins: attend assigned tests and view aggregate marks only (never answers).
+v1Router.use('/spoc', spocPortalRouter);
 // Every kind of account: requests and messages to the Super Admin.
 v1Router.use('/requests', requestsRouter);
 
@@ -96,6 +99,8 @@ v1Router.use('/users', usersRouter);
 v1Router.use('/access', accessRouter);
 // The Super Admin console's overview, login history and activity (owners only).
 v1Router.use('/console', consoleRouter);
+// Admin Addon: SPOC credential upload, question sheets, test results.
+v1Router.use('/spoc-admin', spocAdminRouter);
 v1Router.use('/portal-access', portalAccessRouter);
 v1Router.use('/settings', settingsRouter);
 v1Router.use('/audit', auditRouter);

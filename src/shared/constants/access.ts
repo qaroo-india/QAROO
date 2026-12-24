@@ -51,6 +51,7 @@ const RESOURCE_MODULE: Record<string, Module> = {
   users: 'admin',
   settings: 'admin',
   audit: 'admin',
+  spoc: 'admin',
   roles: 'admin',
 };
 
@@ -94,6 +95,7 @@ export const PERMISSION_GROUP_LABELS: Record<string, string> = {
   users: 'Staff accounts',
   settings: 'Settings',
   audit: 'Audit history',
+  spoc: 'SPOC Admin Addon',
 };
 
 export const PERMISSION_ACTION_LABELS: Record<string, string> = {

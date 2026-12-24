@@ -162,6 +162,7 @@ export const NAV_SECTIONS: NavSection[] = [
     label: 'Administration',
     items: [
       { label: 'Super Admin console', to: '/console', icon: ShieldCheck, audience: TEAM, ownerOnly: true, keywords: ['roles', 'modules', 'login history', 'activity', 'super admin'] },
+      { label: 'Admin Addon (SPOC)', to: '/spoc-admin', icon: ClipboardCheck, permission: 'spoc:read', audience: TEAM, keywords: ['spoc', 'addon', 'excel', 'credentials', 'questions', 'marks', 'test'] },
       { label: 'Staff & permissions', to: '/staff', icon: ShieldCheck, permission: 'users:read', audience: TEAM, keywords: ['users', 'roles', 'access', 'faculty'] },
       { label: 'Audit history', to: '/audit', icon: History, permission: 'audit:read', audience: TEAM, keywords: ['log', 'changes', 'who'] },
       { label: 'Institute settings', to: '/settings', icon: Settings, permission: 'settings:read', audience: TEAM, keywords: ['configuration', 'lead sources', 'categories'] },
@@ -207,7 +208,17 @@ export const CANDIDATE_NAV_SECTIONS: NavSection[] = [
   },
 ];
 
-export const ALL_NAV_ITEMS = [...NAV_SECTIONS, ...STUDENT_NAV_SECTIONS, ...CANDIDATE_NAV_SECTIONS].flatMap((s) => s.items);
+/** The SPOC portal: attend assigned tests and see marks only (no CRM access). */
+export const SPOC_NAV_SECTIONS: NavSection[] = [
+  {
+    label: 'SPOC Test Portal',
+    items: [
+      { label: 'Tests & marks', to: '/spoc', icon: ClipboardCheck, audience: ['spoc'], keywords: ['test', 'exam', 'marks', 'score'] },
+    ],
+  },
+];
+
+export const ALL_NAV_ITEMS = [...NAV_SECTIONS, ...STUDENT_NAV_SECTIONS, ...CANDIDATE_NAV_SECTIONS, ...SPOC_NAV_SECTIONS].flatMap((s) => s.items);
 
 type Can = (permission: Permission) => boolean;
 
@@ -236,6 +247,7 @@ const SECTION_FIRST: Record<JobRole, string> = {
 export function roleLabel(user: { role: string; accountType: AccountType; jobRole?: JobRole | null }): string {
   if (user.accountType === 'student') return 'Student';
   if (user.accountType === 'candidate') return 'Job candidate';
+  if (user.accountType === 'spoc') return 'SPOC';
   if (user.accountType === 'faculty') return 'Faculty';
   if (user.role === 'owner') return 'Owner / Admin';
   return user.jobRole ? JOB_ROLE_LABELS[user.jobRole] : 'Staff';
@@ -250,7 +262,14 @@ function allowed(item: NavItem, viewer: Viewer): boolean {
 }
 
 export function visibleSections(viewer: Viewer): NavSection[] {
-  const source = viewer.accountType === 'student' ? STUDENT_NAV_SECTIONS : viewer.accountType === 'candidate' ? CANDIDATE_NAV_SECTIONS : NAV_SECTIONS;
+  const source =
+    viewer.accountType === 'student'
+      ? STUDENT_NAV_SECTIONS
+      : viewer.accountType === 'candidate'
+        ? CANDIDATE_NAV_SECTIONS
+        : viewer.accountType === 'spoc'
+          ? SPOC_NAV_SECTIONS
+          : NAV_SECTIONS;
   const sections = source
     .map((section) => ({ ...section, items: section.items.filter((item) => allowed(item, viewer)) }))
     .filter((section) => section.items.length > 0);
@@ -279,6 +298,7 @@ export function isExternalPath(path: string): boolean {
 export function firstAllowedPath(viewer: Viewer): string {
   if (viewer.accountType === 'student') return '/portal';
   if (viewer.accountType === 'candidate') return '/candidate';
+  if (viewer.accountType === 'spoc') return '/spoc';
   if (viewer.accountType === 'faculty') return '/';
   return visibleItems(viewer)[0]?.to ?? '/notifications';
 }
@@ -307,6 +327,6 @@ export const QUICK_ACTIONS: QuickAction[] = [
 ];
 
 export function visibleQuickActions(viewer: Viewer): QuickAction[] {
-  if (viewer.accountType === 'student' || viewer.accountType === 'candidate') return [];
+  if (viewer.accountType === 'student' || viewer.accountType === 'candidate' || viewer.accountType === 'spoc') return [];
   return QUICK_ACTIONS.filter((a) => (a.audience ?? DEFAULT_AUDIENCE).includes(viewer.accountType) && viewer.can(a.permission));
 }

@@ -73,6 +73,11 @@ authRouter.get('/csrf', (req, res) => {
   ok(res, { csrfToken: ensureCsrfToken(req, res) });
 });
 
+authRouter.get('/login-config', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  ok(res, { spocLoginEnabled: Boolean(getSettings().spocLoginEnabled) });
+});
+
 authRouter.post('/login', loginLimiter, async (req, res) => {
   const input = parseBody(loginSchema, req);
   const session = await withAccessToken(await login(input, meta(req)));

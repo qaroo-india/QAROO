@@ -76,6 +76,9 @@ const PortalCertificatesPage = lazyPage(() => import('@/features/portal/PortalPa
 const PortalPlacementsPage = lazyPage(() => import('@/features/portal/PortalPages'), 'PortalPlacementsPage');
 const PortalExamsPage = lazyPage(() => import('@/features/portal/ExamPortal'), 'PortalExamsPage');
 const PortalAttemptPage = lazyPage(() => import('@/features/portal/ExamPortal'), 'PortalAttemptPage');
+const SpocAdminPage = lazyPage(() => import('@/features/spoc/SpocAdminPage'), 'SpocAdminPage');
+const SpocTestsPage = lazyPage(() => import('@/features/spoc/SpocPortalPages'), 'SpocTestsPage');
+const SpocAttemptPage = lazyPage(() => import('@/features/spoc/SpocPortalPages'), 'SpocAttemptPage');
 
 function gated(permission: Permission, Page: ComponentType) {
   return (
@@ -156,6 +159,7 @@ export const routes: RouteObject[] = [
               </RequireOwner>
             ),
           },
+          { path: 'spoc-admin', element: gated('spoc:read', SpocAdminPage) },
           { path: 'batches', element: gated('batches:read', BatchesPage) },
           { path: 'batches/:id', element: gated('batches:read', BatchDetailPage) },
           { path: 'schedule', element: gated('schedule:read', SchedulePage) },
@@ -211,6 +215,18 @@ export const routes: RouteObject[] = [
               { path: 'fees', element: <PortalFeesPage /> },
               { path: 'certificates', element: <PortalCertificatesPage /> },
               { path: 'placements', element: <PortalPlacementsPage /> },
+            ],
+          },
+          {
+            path: 'spoc',
+            element: (
+              <RequireAccount types={['spoc']}>
+                <Outlet />
+              </RequireAccount>
+            ),
+            children: [
+              { index: true, element: <SpocTestsPage /> },
+              { path: 'attempts/:attemptId', element: <SpocAttemptPage /> },
             ],
           },
           { path: '*', element: <NotFoundPage /> },

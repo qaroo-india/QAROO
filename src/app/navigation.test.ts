@@ -147,11 +147,21 @@ describe('navigation follows who signed in', () => {
     expect(labels(viewer('team', ['applications:read']))).not.toContain('Assessments');
   });
 
+  it('gives SPOC accounts only the SPOC test portal and blocks back-office menus', () => {
+    const spoc = viewer('spoc', []);
+    expect(labels(spoc)).toEqual(['Tests & marks']);
+    expect(firstAllowedPath(spoc)).toBe('/spoc');
+    expect(visibleQuickActions(spoc)).toEqual([]);
+    expect(roleLabel({ role: 'staff', accountType: 'spoc' })).toBe('SPOC');
+    expect(labels(viewer('spoc', ['*']))).toEqual(['Tests & marks']);
+  });
+
   it('lands each kind of account on its home', () => {
     expect(firstAllowedPath(viewer('team', ['payments:read']))).toBe('/payments');
     expect(firstAllowedPath(viewer('team', ['reports:read']))).toBe('/');
     expect(firstAllowedPath(viewer('team', []))).toBe('/notifications');
     expect(firstAllowedPath(viewer('faculty', []))).toBe('/');
     expect(firstAllowedPath(viewer('student', []))).toBe('/portal');
+    expect(firstAllowedPath(viewer('spoc', []))).toBe('/spoc');
   });
 });
